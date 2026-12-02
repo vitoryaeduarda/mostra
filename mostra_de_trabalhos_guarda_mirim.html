@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mostra de Trabalhos - Guarda Mirim | Jovem Aprendiz no Comércio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'card': '20px',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para animações suaves e barras de rolagem */
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .theme-card {
+            border-radius: 20px;
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .theme-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+        }
+        .theme-card:active {
+            transform: scale(0.98);
+        }
+        .emoji-btn {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .emoji-btn:hover {
+            transform: scale(1.15);
+        }
+        .emoji-btn.selected {
+            transform: scale(1.22);
+            box-shadow: 0 0 0 4px #2563eb;
+            background-color: #eff6ff;
+        }
+        /* Animação de entrada do modal */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: modalFadeIn 0.25s ease-out forwards;
+        }
+        /* Espelhamento opcional para câmera frontal */
+        .mirror-video {
+            transform: scaleX(-1);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-600 selection:text-white pb-24">
+
+    <!-- Notificação Toast Customizada (Substitui alert) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Barra de Navegação Superior -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-indigo-800 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="font-display font-extrabold text-slate-900 text-base sm:text-lg tracking-tight block leading-none">Guarda Mirim</span>
+                    <span class="text-xs font-medium text-blue-700">Jovem Aprendiz • Comércio</span>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+                <a href="#temas" class="hover:text-blue-700 transition-colors">Temas do Curso</a>
+                <a href="#quiz" class="hover:text-blue-700 transition-colors">Quiz Interativo</a>
+                <a href="#avaliacao" class="hover:text-blue-700 transition-colors">Avaliar Mostra</a>
+                <button onclick="openAlbumModal('gallery')" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    <span>Álbum (<span id="nav-photo-count">0</span>)</span>
+                </button>
+            </div>
+
+            <!-- Botão Mobile Rápido -->
+            <div class="flex md:hidden items-center gap-2">
+                <a href="#quiz" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Quiz</a>
+                <a href="#avaliacao" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">Avaliar</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cabeçalho Hero Institucional e Jovem -->
+    <header class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white pt-12 pb-16 sm:pt-16 sm:pb-24">
+        <!-- Elementos decorativos de fundo -->
+        <div class="absolute inset-0 opacity-15 pointer-events-none">
+            <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-blue-400 blur-3xl"></div>
+            <div class="absolute bottom-0 left-10 w-72 h-72 rounded-full bg-emerald-400 blur-3xl"></div>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-blue-200 text-xs sm:text-sm font-semibold mb-5 backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Exposição Pedagógica e Profissional
+            </div>
+            
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-tight max-w-4xl mx-auto mb-5">
+                Mostra de Trabalhos — <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-amber-200 to-emerald-300">Guarda Mirim</span>
+            </h1>
+            
+            <p class="text-lg sm:text-xl font-semibold text-blue-100 mb-4">
+                Turma de Jovem Aprendiz no Comércio
+            </p>
+            
+            <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-300 leading-relaxed mb-8">
+                Seja bem-vindo! Explore os conhecimentos desenvolvidos pelos nossos jovens aprendizes sobre atendimento, operações comerciais, direitos trabalhistas e o futuro do varejo. Clique nos temas abaixo para aprender mais, teste seus conhecimentos no Quiz e registre sua visita no nosso álbum!
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                <a href="#temas" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-slate-900 font-bold text-sm sm:text-base shadow-lg hover:bg-blue-50 transition-all">
+                    <i data-lucide="book-open" class="w-5 h-5 text-blue-600"></i>
+                    Explorar os 9 Temas
+                </a>
+                <button onclick="openAlbumModal('camera')" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-blue-600/90 hover:bg-blue-500 text-white border border-blue-400/30 font-bold text-sm sm:text-base shadow-lg transition-all">
+                    <i data-lucide="camera" class="w-5 h-5"></i>
+                    Tirar Foto na Mostra
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10 space-y-20">
+
+        <!-- SEÇÃO 1: GRADE DE 9 TEMAS -->
+        <section id="temas" class="scroll-mt-24">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full">Conteúdo Programático</span>
+                        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-2">
+                            Temas Trabalhados no Curso
+                        </h2>
+                        <p class="text-slate-600 text-sm sm:text-base mt-1">
+                            Toque ou clique em qualquer cartão colorido para ler o resumo completo e sua aplicação no comércio.
+                        </p>
+                    </div>
+                    <div class="text-xs font-medium text-slate-500 flex items-center gap-1.5 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70">
+                        <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-blue-600"></i>
+                        <span>9 módulos interativos disponíveis</span>
+                    </div>
+                </div>
+
+                <!-- Grid de Cards Arredondados e Coloridos -->
+                <div id="themes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                    <!-- Renderizado dinamicamente via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: QUIZ INTERATIVO -->
+        <section id="quiz" class="scroll-mt-24">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-8 sm:px-10 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider mb-2">
+                            <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+                            Desafio do Conhecimento
+                        </div>
+                        <h2 class="font-display font-extrabold text-2xl sm:text-3xl">Quiz: Jovem Aprendiz no Comércio</h2>
+                        <p class="text-blue-100 text-sm sm:text-base mt-1">Teste o que você aprendeu sobre os 9 temas da nossa mostra!</p>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-sm rounded-2xl px-5 py-3 border border-white/20 text-center shrink-0">
+                        <span class="block text-xs uppercase tracking-wider text-blue-100 font-semibold">Sua Pontuação</span>
+                        <span id="quiz-score-badge" class="font-display font-extrabold text-2xl sm:text-3xl">0 / 9</span>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-10">
+                    <!-- Barra de Progresso do Quiz -->
+                    <div class="mb-6">
+                        <div class="flex justify-between text-xs font-bold text-slate-500 mb-2">
+                            <span id="quiz-progress-text">Pergunta 1 de 9</span>
+                            <span id="quiz-topic-tag" class="text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md">Tema: Fundamentos de Vendas</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-300" style="width: 11.11%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Área da Pergunta Ativa -->
+                    <div id="quiz-active-container">
+                        <h3 id="quiz-question" class="font-display font-bold text-lg sm:text-xl text-slate-900 mb-6 leading-snug">
+                            Carregando pergunta...
+                        </h3>
+
+                        <div id="quiz-options" class="grid grid-cols-1 gap-3 mb-6">
+                            <!-- Opções inseridas via JS -->
+                        </div>
+
+                        <!-- Feedback Imediato -->
+                        <div id="quiz-feedback" class="hidden rounded-2xl p-4 sm:p-5 mb-6 border text-sm sm:text-base">
+                            <div class="flex items-start gap-3">
+                                <div id="quiz-feedback-icon" class="mt-0.5 shrink-0"></div>
+                                <div>
+                                    <p id="quiz-feedback-title" class="font-bold mb-1"></p>
+                                    <p id="quiz-feedback-text" class="text-slate-700 leading-relaxed"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base transition-all shadow-md">
+                                <span>Próxima Pergunta</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tela de Resultado Final do Quiz -->
+                    <div id="quiz-result-container" class="hidden text-center py-6 max-w-xl mx-auto">
+                        <div id="quiz-result-emoji" class="text-6xl mb-4">🏆</div>
+                        <h3 id="quiz-result-title" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mb-2">Parabéns!</h3>
+                        <p id="quiz-result-summary" class="text-slate-600 text-base sm:text-lg mb-6"></p>
+                        
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 mb-8 flex items-center justify-around">
+                            <div>
+                                <span class="block text-xs font-bold text-slate-400 uppercase">Acertos</span>
+                                <span id="quiz-final-hits" class="font-display font-extrabold text-3xl text-emerald-600">0</span>
+                            </div>
+                            <div class="h-10 w-px bg-slate-200"></div>
+                            <div>
+                                <span class="block text-xs font-bold text-slate-400 uppercase">Aproveitamento</span>
+                                <span id="quiz-final-percent" class="font-display font-extrabold text-3xl text-blue-600">0%</span>
+                            </div>
+                        </div>
+
+                        <button onclick="restartQuiz()" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-lg transition-all">
+                            <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                            Refazer o Quiz
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: AVALIAÇÃO DA MOSTRA (0 A 5 COM EMOJIS E COMENTÁRIOS) -->
+        <section id="avaliacao" class="scroll-mt-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Formulário de Avaliação -->
+                <div class="lg:col-span-7 bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Sua Opinião Importa</span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-2">
+                        Avalie a Mostra de Trabalhos
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1 mb-6">
+                        De 0 a 5, o que você achou da apresentação dos jovens aprendizes? Escolha um emoji e deixe seu recado!
+                    </p>
+
+                    <form id="review-form" onsubmit="submitReview(event)" class="space-y-6">
+                        <!-- Seletor de Emojis 0 a 5 -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-3">Escolha sua nota (0 a 5):</label>
+                            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3" id="emoji-selector">
+                                <button type="button" onclick="selectRating(0)" data-rating="0" class="emoji-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white">
+                                    <span class="text-3xl sm:text-4xl mb-1">😡</span>
+                                    <span class="text-xs font-extrabold text-slate-700">0</span>
+                                </button>
+                                <button type="button" onclick="selectRating(1)" data-rating="1" class="emoji-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white">
+                                    <span class="text-3xl sm:text-4xl mb-1">😞</span>
+                                    <span class="text-xs font-extrabold text-slate-700">1</span>
+                                </button>
+                                <button type="button" onclick="selectRating(2)" data-rating="2" class="emoji-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white">
+                                    <span class="text-3xl sm:text-4xl mb-1">😐</span>
+                                    <span class="text-xs font-extrabold text-slate-700">2</span>
+                                </button>
+                                <button type="button" onclick="selectRating(3)" data-rating="3" class="emoji-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white">
+                                    <span class="text-3xl sm:text-4xl mb-1">🙂</span>
+                                    <span class="text-xs font-extrabold text-slate-700">3</span>
+                                </button>
+                                <button type="button" onclick="selectRating(4)" data-rating="4" class="emoji-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white">
+                                    <span class="text-3xl sm:text-4xl mb-1">😄</span>
+                                    <span class="text-xs font-extrabold text-slate-700">4</span>
+                                </button>
+                                <button type="button" onclick="selectRating(5)" data-rating="5" class="emoji-btn flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white">
+                                    <span class="text-3xl sm:text-4xl mb-1">🤩</span>
+                                    <span class="text-xs font-extrabold text-slate-700">5</span>
+                                </button>
+                            </div>
+                            <p id="rating-description" class="text-sm font-semibold text-blue-600 mt-3 min-h-[20px]">
+                                Toque em um emoji acima para dar sua nota.
+                            </p>
+                        </div>
+
+                        <!-- Nome Opcional -->
+                        <div>
+                            <label for="visitor-name" class="block text-sm font-bold text-slate-700 mb-1.5">Seu Nome (opcional)</label>
+                            <input type="text" id="visitor-name" placeholder="Ex: Maria Silva, Familiar, Visitante..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm transition-all">
+                        </div>
+
+                        <!-- Campo de Comentário -->
+                        <div>
+                            <label for="visitor-comment" class="block text-sm font-bold text-slate-700 mb-1.5">Deixe seu comentário ou elogio para a turma:</label>
+                            <textarea id="visitor-comment" rows="3" required placeholder="Escreva aqui o que mais gostou na apresentação dos aprendizes..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm transition-all resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg shadow-emerald-600/20 transition-all">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            Enviar Avaliação
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Mural de Avaliações e Média Geral -->
+                <div class="lg:col-span-5 bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8 flex flex-col">
+                    <div class="flex items-center justify-between pb-5 border-b border-slate-100">
+                        <div>
+                            <h3 class="font-display font-extrabold text-xl text-slate-900">Mural dos Visitantes</h3>
+                            <p class="text-xs text-slate-500 mt-0.5"><span id="total-reviews-count">0</span> avaliações registradas</p>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200/80 px-4 py-2 rounded-2xl text-right">
+                            <span class="block text-[11px] font-bold uppercase text-amber-700">Média Geral</span>
+                            <div class="flex items-center gap-1.5 justify-end">
+                                <span id="average-rating-value" class="font-display font-extrabold text-2xl text-slate-900">—</span>
+                                <span id="average-rating-emoji" class="text-xl">⭐</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Comentários -->
+                    <div id="reviews-list" class="mt-5 space-y-3.5 overflow-y-auto max-h-[410px] pr-1 flex-1">
+                        <!-- Avaliações inseridas via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO INFERIOR DE DESTAQUE DO ÁLBUM DE FOTOS -->
+        <section class="bg-gradient-to-r from-blue-700 to-indigo-800 rounded-3xl p-6 sm:p-10 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-4 sm:gap-6">
+                <div class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center shrink-0 border border-white/20">
+                    <i data-lucide="images" class="w-8 h-8 text-sky-200"></i>
+                </div>
+                <div>
+                    <h2 class="font-display font-extrabold text-xl sm:text-2xl">Álbum Digital da Mostra</h2>
+                    <p class="text-blue-100 text-sm sm:text-base mt-1 max-w-xl">
+                        Registre sua presença! Tire uma selfie com a turma, veja as fotos dos outros visitantes e salve as melhores recordações no seu celular.
+                    </p>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-3 w-full md:w-auto justify-end shrink-0">
+                <button onclick="openAlbumModal('gallery')" class="flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 font-bold text-sm transition-all">
+                    <i data-lucide="grid" class="w-4 h-4"></i>
+                    Ver Álbum (<span id="banner-photo-count">0</span>)
+                </button>
+                <button onclick="openAlbumModal('camera')" class="flex-1 md:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-blue-900 hover:bg-blue-50 font-bold text-sm shadow-lg transition-all">
+                    <i data-lucide="camera" class="w-4 h-4 text-blue-600"></i>
+                    Tirar Foto Agora
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 pt-8 border-t border-slate-200 text-center text-slate-500 text-xs sm:text-sm">
+        <p class="font-semibold text-slate-700">Guarda Mirim — Formação Profissional: Jovem Aprendiz no Comércio</p>
+        <p class="mt-1">Preparando jovens para o mercado de trabalho com ética, protagonismo e excelência.</p>
+    </footer>
+
+    <!-- BOTÃO FLUTUANTE NO CANTO INFERIOR DIREITO: ÁLBUM DA MOSTRA / TIRAR FOTO -->
+    <button onclick="openAlbumModal('gallery')" class="fixed bottom-5 right-5 z-40 group flex items-center gap-3 pl-4 pr-5 py-3.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 text-white font-bold text-sm sm:text-base shadow-2xl shadow-blue-900/40 border-2 border-white/30 transition-all hover:scale-105 active:scale-95">
+        <span class="relative flex h-3 w-3">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-300 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400"></span>
+        </span>
+        <span class="text-lg">📸</span>
+        <span>Álbum da Mostra</span>
+        <span id="fab-photo-count" class="bg-white text-blue-800 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+    </button>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: DETALHES DO TEMA SELECIONADO                                 -->
+    <!-- ===================================================================== -->
+    <div id="theme-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm" onclick="closeThemeModalOnBackdrop(event)">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-hidden shadow-2xl modal-animate flex flex-col">
+            <!-- Cabeçalho colorido dinâmico -->
+            <div id="modal-theme-header" class="p-6 sm:p-8 text-white relative">
+                <button onclick="closeThemeModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-black/20 hover:bg-black/30 text-white flex items-center justify-center transition-colors" aria-label="Fechar">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <div class="flex items-center gap-3 mb-3">
+                    <div id="modal-theme-icon" class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center"></div>
+                    <span id="modal-theme-badge" class="text-xs font-extrabold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">Módulo</span>
+                </div>
+                <h3 id="modal-theme-title" class="font-display font-extrabold text-2xl sm:text-3xl leading-tight"></h3>
+                <p id="modal-theme-subtitle" class="text-white/90 text-sm sm:text-base mt-1"></p>
+            </div>
+
+            <!-- Corpo do Conteúdo Educativo -->
+            <div class="p-6 sm:p-8 overflow-y-auto space-y-6 text-slate-700">
+                <div>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">O que é e como funciona</h4>
+                    <p id="modal-theme-description" class="text-base leading-relaxed text-slate-800"></p>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+                    <h4 class="font-display font-bold text-slate-900 text-base mb-3 flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
+                        Pontos-Chave Aprendidos em Sala
+                    </h4>
+                    <ul id="modal-theme-points" class="space-y-2.5 text-sm sm:text-base">
+                        <!-- Itens via JS -->
+                    </ul>
+                </div>
+
+                <div class="bg-blue-50/80 rounded-2xl p-5 border border-blue-100">
+                    <h4 class="font-display font-bold text-blue-950 text-base mb-1.5 flex items-center gap-2">
+                        <i data-lucide="briefcase" class="w-5 h-5 text-blue-600"></i>
+                        Importância Prática para o Jovem Aprendiz
+                    </h4>
+                    <p id="modal-theme-importance" class="text-sm sm:text-base text-blue-900/90 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Rodapé do Modal -->
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
+                <span class="text-xs font-medium text-slate-500">Mostra Guarda Mirim • Comércio</span>
+                <button onclick="closeThemeModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors">
+                    Entendi, fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: ÁLBUM DE FOTOS E CÂMERA INTERATIVA                           -->
+    <!-- ===================================================================== -->
+    <div id="album-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-sm" onclick="closeAlbumModalOnBackdrop(event)">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-hidden shadow-2xl modal-animate flex flex-col">
+            <!-- Header do Álbum -->
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">📸</span>
+                    <div>
+                        <h3 class="font-display font-extrabold text-lg sm:text-xl leading-none">Álbum da Mostra Guarda Mirim</h3>
+                        <p class="text-xs text-slate-300 mt-1">Tire sua foto, veja a galeria dos visitantes e salve as recordações</p>
+                    </div>
+                </div>
+                <button onclick="closeAlbumModal()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Abas de Navegação do Álbum -->
+            <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-3 gap-2">
+                <button id="tab-btn-gallery" onclick="switchAlbumTab('gallery')" class="px-4 py-2.5 rounded-t-xl font-bold text-sm flex items-center gap-2 border-b-2 transition-all">
+                    <i data-lucide="images" class="w-4 h-4"></i>
+                    <span>Galeria de Fotos (<span id="modal-photo-count">0</span>)</span>
+                </button>
+                <button id="tab-btn-camera" onclick="switchAlbumTab('camera')" class="px-4 py-2.5 rounded-t-xl font-bold text-sm flex items-center gap-2 border-b-2 transition-all">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    <span>Tirar / Enviar Foto</span>
+                </button>
+            </div>
+
+            <!-- CONTEÚDO ABA 1: GALERIA DE FOTOS -->
+            <div id="album-tab-gallery" class="p-5 sm:p-6 overflow-y-auto flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <p class="text-sm text-slate-600">Clique em qualquer foto para ampliar e baixar no seu dispositivo.</p>
+                    <button onclick="switchAlbumTab('camera')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        Adicionar Minha Foto
+                    </button>
+                </div>
+
+                <div id="photos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <!-- Fotos carregadas via JS -->
+                </div>
+            </div>
+
+            <!-- CONTEÚDO ABA 2: CÂMERA / UPLOAD -->
+            <div id="album-tab-camera" class="hidden p-5 sm:p-6 overflow-y-auto flex-1">
+                <div class="max-w-lg mx-auto space-y-4">
+                    <!-- Controles superiores da câmera -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 p-3 rounded-2xl">
+                        <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="frame-toggle" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
+                            <span>Usar Moldura "Guarda Mirim"</span>
+                        </label>
+                        
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleCameraFacing()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-blue-600"></i>
+                                Virar Câmera
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visor da Câmera ou Pré-visualização -->
+                    <div class="relative aspect-[4/3] w-full bg-slate-900 rounded-2xl overflow-hidden shadow-inner border-2 border-slate-200 flex items-center justify-center">
+                        <!-- Vídeo ao vivo -->
+                        <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover mirror-video"></video>
+                        
+                        <!-- Canvas oculto para captura -->
+                        <canvas id="photo-canvas" class="hidden"></canvas>
+                        
+                        <!-- Imagem capturada para revisão -->
+                        <img id="captured-preview" class="hidden w-full h-full object-cover" alt="Pré-visualização da foto">
+
+                        <!-- Sobreposição visual da moldura ao vivo -->
+                        <div id="live-frame-overlay" class="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 sm:p-4 border-[6px] border-blue-600/80 rounded-2xl">
+                            <div class="flex justify-between items-center">
+                                <span class="bg-blue-700/95 text-white text-[10px] sm:text-xs font-extrabold px-2.5 py-1 rounded-full shadow inline-flex items-center gap-1.5">
+                                    <span>🛡️</span>
+                                    <span>GUARDA MIRIM</span>
+                                </span>
+                                <span class="bg-emerald-600/90 text-white text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full shadow">Jovem Aprendiz</span>
+                            </div>
+                            <div class="bg-gradient-to-r from-blue-900/90 via-indigo-900/90 to-blue-900/90 text-white text-center py-1.5 px-3 rounded-xl shadow">
+                                <p class="text-[11px] sm:text-xs font-extrabold tracking-wide uppercase">Mostra de Trabalhos • Comércio</p>
+                            </div>
+                        </div>
+
+                        <!-- Mensagem caso câmera não esteja disponível -->
+                        <div id="camera-fallback-msg" class="hidden absolute inset-0 bg-slate-900/95 text-white p-6 flex flex-col items-center justify-center text-center">
+                            <i data-lucide="camera-off" class="w-10 h-10 text-slate-400 mb-3"></i>
+                            <p class="font-bold text-sm sm:text-base mb-1">Câmera não detectada ou sem permissão</p>
+                            <p class="text-xs text-slate-300 mb-4">Sem problemas! Você pode escolher uma foto da galeria do seu celular ou computador.</p>
+                            <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm">
+                                <i data-lucide="upload" class="w-4 h-4"></i>
+                                Escolher Foto do Dispositivo
+                                <input type="file" accept="image/*" onchange="handleFileUpload(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Campo de legenda/nome para a foto -->
+                    <div>
+                        <input type="text" id="photo-caption-input" placeholder="Seu nome ou legenda (ex: Visitando o estande de PDV!)" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-blue-500 outline-none">
+                    </div>
+
+                    <!-- Botões de Ação da Câmera -->
+                    <div id="camera-controls-live" class="flex flex-wrap items-center justify-center gap-3">
+                        <button type="button" onclick="capturePhoto()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-lg transition-all">
+                            <i data-lucide="aperture" class="w-5 h-5"></i>
+                            Capturar Foto
+                        </button>
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition-all">
+                            <i data-lucide="image-plus" class="w-4 h-4"></i>
+                            <span>Enviar da Galeria</span>
+                            <input type="file" accept="image/*" onchange="handleFileUpload(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <!-- Botões após capturar (Salvar no Álbum ou Tirar Outra) -->
+                    <div id="camera-controls-review" class="hidden flex items-center justify-center gap-3">
+                        <button type="button" onclick="retakePhoto()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition-all">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            Tirar Outra
+                        </button>
+                        <button type="button" onclick="saveCapturedPhoto()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-lg transition-all">
+                            <i data-lucide="check" class="w-5 h-5"></i>
+                            Publicar no Álbum
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: VISUALIZADOR DE FOTO AMPLIADA + DOWNLOAD                     -->
+    <!-- ===================================================================== -->
+    <div id="photo-lightbox" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md" onclick="closeLightboxOnBackdrop(event)">
+        <div class="max-w-3xl w-full bg-slate-900 rounded-3xl overflow-hidden border border-white/15 shadow-2xl modal-animate">
+            <div class="p-4 flex items-center justify-between border-b border-white/10 text-white">
+                <div>
+                    <p id="lightbox-caption" class="font-bold text-sm sm:text-base"></p>
+                    <p id="lightbox-date" class="text-xs text-slate-400"></p>
+                </div>
+                <button onclick="closeLightbox()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="bg-black flex items-center justify-center max-h-[68vh] overflow-hidden">
+                <img id="lightbox-img" src="" alt="Foto ampliada" class="max-h-[68vh] w-auto object-contain">
+            </div>
+
+            <div class="p-4 bg-slate-900 flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs text-slate-400">Mostra de Trabalhos • Guarda Mirim</span>
+                <button id="lightbox-download-btn" onclick="downloadCurrentPhoto()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-sm shadow-lg transition-all">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Salvar / Baixar Foto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: DADOS, INTERATIVIDADE, QUIZ, AVALIAÇÃO E CÂMERA           -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // 1. DADOS DOS 9 TEMAS DO CURSO (CORES DISTINTAS E CONTEÚDO COMPLETO)
+        // ---------------------------------------------------------------------
+        const themesData = [
+            {
+                id: 1,
+                title: "Fundamentos de Vendas",
+                subtitle: "Tipos de vendas e por que são o motor do comércio",
+                icon: "trending-up",
+                bgGradient: "from-blue-600 to-blue-800",
+                badgeColor: "bg-blue-500",
+                description: "Vender é a arte de identificar uma necessidade do cliente e oferecer a solução ideal por meio de um produto ou serviço. No comércio moderno, a venda vai muito além de apenas entregar uma mercadoria: envolve relacionamento, confiança e geração de valor.",
+                points: [
+                    "Venda Direta e Consultiva: O vendedor atua como um consultor, ouvindo o cliente para indicar o que realmente resolve seu problema.",
+                    "Venda B2B (Empresa para Empresa) e B2C (Empresa para Consumidor Final): Diferentes abordagens para públicos distintos.",
+                    "Upsell e Cross-sell: Técnicas éticas para oferecer itens complementares ou versões melhores que agregam valor à compra.",
+                    "Importância Econômica: As vendas mantêm o giro de estoque, geram empregos e garantem a sustentabilidade financeira do negócio."
+                ],
+                importance: "Para o Jovem Aprendiz, dominar os fundamentos de vendas desenvolve comunicação assertiva, empatia, poder de persuasão ética e visão de negócios desde o primeiro emprego."
+            },
+            {
+                id: 2,
+                title: "Sistema PDV e Operação de Caixa",
+                subtitle: "Agilidade, precisão financeira e fechamento encantador",
+                icon: "monitor-smartphone",
+                bgGradient: "from-emerald-600 to-teal-800",
+                badgeColor: "bg-emerald-500",
+                description: "O PDV (Ponto de Venda) é o sistema informatizado onde a venda é concretizada. A operação de caixa exige atenção máxima, agilidade, organização e cordialidade, pois muitas vezes é o último contato do cliente com a loja.",
+                points: [
+                    "Abertura e Fechamento de Caixa: Conferência do fundo de troco, sangrias (retiradas de segurança) e batimento final dos valores.",
+                    "Meios de Pagamento: Domínio de operações com PIX, cartões de crédito/débito, dinheiro, carteiras digitais e emissão de Nota Fiscal (NFC-e).",
+                    "Leitura de Códigos e Prevenção de Perdas: Uso correto do leitor de código de barras e atenção para evitar erros de registro.",
+                    "Postura no Caixa: Manter o sorriso, agilidade no empacotamento e despedida cordial para fidelizar o comprador."
+                ],
+                importance: "É uma das portas de entrada mais comuns para o jovem aprendiz no varejo, exigindo responsabilidade, honestidade e domínio de ferramentas tecnológicas."
+            },
+            {
+                id: 3,
+                title: "Vendas e Comércio Digitais",
+                subtitle: "E-commerce, marketplaces, redes sociais e omnichannel",
+                icon: "shopping-bag",
+                bgGradient: "from-violet-600 to-purple-800",
+                badgeColor: "bg-violet-500",
+                description: "O comércio digital transformou a forma como compramos e vendemos. Hoje, lojas físicas e virtuais trabalham integradas (conceito Omnichannel) para permitir que o cliente compre onde e quando quiser.",
+                points: [
+                    "E-commerce e Marketplaces: Lojas virtuais próprias e grandes plataformas onde várias lojas anunciam seus produtos.",
+                    "Social Commerce: Vendas realizadas diretamente pelo Instagram, WhatsApp Business, TikTok e catálogos digitais.",
+                    "Logística e Entrega: Separação de pedidos (picking), embalagem segura, rastreamento e política de trocas online.",
+                    "Omnichannel: Integração entre loja física e digital (ex: comprar no site e retirar na loja)."
+                ],
+                importance: "Os jovens já nasceram conectados! Unir a familiaridade digital da juventude com técnicas comerciais torna o aprendiz um destaque nas empresas."
+            },
+            {
+                id: 4,
+                title: "Atendimento Digital: Conectando Pessoas e Negócios",
+                subtitle: "Comunicação humanizada, agilidade e etiqueta online",
+                icon: "message-circle-heart",
+                bgGradient: "from-cyan-600 to-sky-800",
+                badgeColor: "bg-cyan-500",
+                description: "Atender bem no ambiente digital exige rapidez, clareza na escrita e calor humano. Mesmo através de uma tela, o cliente busca ser ouvido, compreendido e respeitado.",
+                points: [
+                    "Tempo de Resposta e Cordialidade: Saudação personalizada, uso adequado da língua portuguesa (sem gírias excessivas) e agilidade.",
+                    "Escuta Ativa Digital: Ler atentamente a dúvida do cliente antes de enviar respostas prontas ou automáticas.",
+                    "Ferramentas de Atendimento: Uso profissional do WhatsApp Business, chats de atendimento, CRM e respostas rápidas.",
+                    "Resolução de Conflitos Online: Transformar reclamações em oportunidades de encantar o cliente com empatia e solução."
+                ],
+                importance: "Um bom atendimento digital fideliza clientes a distância e aumenta drasticamente a taxa de conversão das lojas."
+            },
+            {
+                id: 5,
+                title: "Geração dos Consumidores",
+                subtitle: "Baby Boomers, X, Millennials, Z e Alpha no varejo",
+                icon: "users",
+                bgGradient: "from-amber-500 to-orange-700",
+                badgeColor: "bg-amber-500",
+                description: "Cada geração cresceu em um contexto histórico e tecnológico diferente, o que influencia diretamente seus hábitos de consumo, valores e forma de escolher onde comprar.",
+                points: [
+                    "Baby Boomers (1946–1964): Valorizam atendimento presencial atencioso, confiança, tradição e clareza nas informações.",
+                    "Geração X (1965–1980): Buscam qualidade, bom custo-benefício, praticidade e segurança na compra.",
+                    "Millennials / Geração Y (1981–1996): Valorizam experiências, avaliações online, transparência e marcas com propósito.",
+                    "Geração Z (1997–2010) e Alpha (2010+): Nativos digitais, imediatistas, conectados, buscam autenticidade, sustentabilidade e agilidade mobile."
+                ],
+                importance: "Conhecer o perfil de cada geração permite ao aprendiz adaptar sua linguagem e abordagem para encantar desde um idoso até um adolescente."
+            },
+            {
+                id: 6,
+                title: "O Estatuto da Criança e do Adolescente (ECA)",
+                subtitle: "Proteção integral, cidadania e direitos do Jovem Aprendiz",
+                icon: "scale",
+                bgGradient: "from-rose-600 to-pink-800",
+                badgeColor: "bg-rose-500",
+                description: "O ECA (Lei nº 8.069/1990) garante proteção integral à criança e ao adolescente. No âmbito profissional, ele regula o direito à profissionalização e à proteção no trabalho, base da Lei da Aprendizagem.",
+                points: [
+                    "Idade e Modalidade: Proibido qualquer trabalho a menores de 16 anos, salvo na condição de aprendiz a partir dos 14 anos.",
+                    "Prioridade à Educação: A jornada de trabalho do aprendiz não pode prejudicar a frequência e o desempenho escolar.",
+                    "Direitos Garantidos: Contrato especial anotado em Carteira de Trabalho (CTPS), salário mínimo hora, FGTS, férias e 13º salário.",
+                    "Ambiente Seguro: Vedado o trabalho noturno, perigoso, insalubre ou que prejudique o desenvolvimento físico e moral do jovem."
+                ],
+                importance: "Conhecer o ECA empodera o jovem cidadão sobre seus direitos e deveres, garantindo uma inserção digna, educativa e segura no mercado."
+            },
+            {
+                id: 7,
+                title: "Organização de Gôndolas e Prateleiras",
+                subtitle: "Visual Merchandising, layout e experiência de compra",
+                icon: "layout-grid",
+                bgGradient: "from-indigo-600 to-slate-800",
+                badgeColor: "bg-indigo-500",
+                description: "A forma como os produtos são expostos na loja influencia diretamente a decisão de compra. Uma gôndola limpa, abastecida e bem organizada funciona como um 'vendedor silencioso'.",
+                points: [
+                    "Sistema PEPS (Primeiro que Entra, Primeiro que Sai): Organização por data de validade, colocando produtos mais antigos na frente para evitar vencimentos.",
+                    "Nível dos Olhos: Produtos de maior giro ou margem ficam na altura dos olhos do cliente, onde há maior visibilidade.",
+                    "Precificação Clara: Etiquetas visíveis, atualizadas e exatamente abaixo do produto correspondente (direito do consumidor).",
+                    "Frenteamento e Limpeza: Manter os rótulos virados para frente, sem buracos nas prateleiras e corredores livres."
+                ],
+                importance: "No dia a dia do comércio, a reposição e organização de gôndolas são tarefas essenciais que aumentam as vendas e evitam perdas."
+            },
+            {
+                id: 8,
+                title: "Atacado e Varejo",
+                subtitle: "Diferenças, cadeia de suprimentos e papel na economia",
+                icon: "store",
+                bgGradient: "from-teal-600 to-emerald-800",
+                badgeColor: "bg-teal-500",
+                description: "Atacado e varejo são dois elos fundamentais da cadeia de distribuição comercial, diferenciando-se principalmente pelo público-alvo e pela quantidade vendida.",
+                points: [
+                    "Varejo: Vende diretamente ao consumidor final em pequenas quantidades (unitário), com foco em atendimento, variedade e localização.",
+                    "Atacado: Vende em grandes volumes para outros comerciantes, empresas ou transformadores, com preços unitários menores.",
+                    "Atacarejo: Modelo híbrido que cresceu muito no Brasil, unindo vendas no atacado e no varejo no mesmo espaço físico.",
+                    "Cadeia de Suprimentos: Indústria → Distribuidor / Atacado → Varejo → Consumidor Final."
+                ],
+                importance: "Entender como a mercadoria chega até a prateleira ajuda o aprendiz a compreender estoque, precificação e logística comercial."
+            },
+            {
+                id: 9,
+                title: "Liderança e Hierarquia",
+                subtitle: "Trabalho em equipe, ética profissional e postura",
+                icon: "award",
+                bgGradient: "from-fuchsia-600 to-purple-900",
+                badgeColor: "bg-fuchsia-500",
+                description: "Toda empresa possui uma estrutura organizacional (hierarquia) para coordenar responsabilidades. Dentro dela, a verdadeira liderança inspira pessoas a trabalharem juntas rumo a objetivos comuns.",
+                points: [
+                    "Hierarquia Organizacional: Compreender os papéis de diretores, gerentes, supervisores, encarregados e aprendizes facilita a comunicação.",
+                    "Chefe vs. Líder: Enquanto o chefe apenas manda, o líder orienta, dá o exemplo, desenvolve a equipe e reconhece talentos.",
+                    "Proatividade e Ética: Pontualidade, sigilo profissional, respeito mútuo e disposição para ajudar colegas.",
+                    "Inteligência Emocional: Saber receber feedbacks construtivos e manter a calma em momentos de grande movimento na loja."
+                ],
+                importance: "Postura profissional, respeito à hierarquia e espírito de equipe são os principais critérios para a efetivação do Jovem Aprendiz."
+            }
+        ];
+
+        // ---------------------------------------------------------------------
+        // 2. PERGUNTAS DO QUIZ (COBRINDO OS 9 TEMAS)
+        // ---------------------------------------------------------------------
+        const quizQuestions = [
+            {
+                topic: "1. Fundamentos de Vendas",
+                question: "O que caracteriza a 'Venda Consultiva' no comércio moderno?",
+                options: [
+                    "Empurrar qualquer produto caro para bater a meta rapidamente.",
+                    "Ouvir ativamente o cliente para entender sua necessidade e indicar a solução ideal.",
+                    "Deixar o cliente sozinho na loja sem oferecer ajuda nenhuma.",
+                    "Vender apenas produtos que estão em liquidação."
+                ],
+                correct: 1,
+                explanation: "Na venda consultiva, o vendedor atua como um consultor de confiança, diagnosticando o que o cliente precisa antes de ofertar."
+            },
+            {
+                topic: "2. Sistema PDV e Operação de Caixa",
+                question: "No fechamento e rotina de caixa (PDV), o que significa o termo 'Sangria'?",
+                options: [
+                    "Quando o sistema do computador trava durante a venda.",
+                    "O desconto dado ao cliente que paga em dinheiro.",
+                    "A retirada programada de excesso de dinheiro do caixa para um local seguro.",
+                    "O valor inicial colocado na gaveta ao abrir a loja."
+                ],
+                correct: 2,
+                explanation: "A sangria é um procedimento de segurança para evitar acúmulo excessivo de dinheiro vivo na gaveta do PDV."
+            },
+            {
+                topic: "3. Vendas e Comércio Digitais",
+                question: "O que significa uma loja atuar no modelo 'Omnichannel'?",
+                options: [
+                    "Vender apenas por telefone fixo.",
+                    "Integrar loja física e canais digitais (site, app, WhatsApp) para uma experiência única.",
+                    "Fechar as lojas físicas e trabalhar só com panfletos.",
+                    "Vender exclusivamente para outros países."
+                ],
+                correct: 1,
+                explanation: "Omnichannel integra todos os canais: o cliente pode pesquisar no Instagram, comprar no site e retirar na loja física."
+            },
+            {
+                topic: "4. Atendimento Digital",
+                question: "Qual é uma boa prática essencial no atendimento ao cliente via WhatsApp Business?",
+                options: [
+                    "Responder apenas no dia seguinte com áudios de 5 minutos.",
+                    "Usar gírias informais como 'fala aí mano' com todos os clientes.",
+                    "Ter agilidade na resposta, saudação cordial, clareza na escrita e empatia.",
+                    "Enviar apenas figurinhas sem responder a dúvida."
+                ],
+                correct: 2,
+                explanation: "No atendimento digital, rapidez, educação e clareza demonstram profissionalismo e geram confiança."
+            },
+            {
+                topic: "5. Geração dos Consumidores",
+                question: "Qual geração é formada pelos primeiros 'nativos digitais' (nascidos entre 1997 e 2010), conhecidos pelo imediatismo e forte conexão com smartphones?",
+                options: [
+                    "Baby Boomers",
+                    "Geração X",
+                    "Geração Z",
+                    "Geração Silenciosa"
+                ],
+                correct: 2,
+                explanation: "A Geração Z cresceu já imersa na internet, redes sociais e smartphones, valorizando agilidade e autenticidade."
+            },
+            {
+                topic: "6. Estatuto da Criança e do Adolescente (ECA)",
+                question: "De acordo com o ECA e a Lei da Aprendizagem, a partir de qual idade o jovem pode ingressar como Jovem Aprendiz?",
+                options: [
+                    "A partir dos 12 anos de idade.",
+                    "A partir dos 14 anos de idade, sem prejuízo à frequência escolar.",
+                    "Apenas após completar 21 anos.",
+                    "A partir dos 10 anos, em período noturno."
+                ],
+                correct: 1,
+                explanation: "O trabalho é proibido a menores de 16 anos, salvo na condição de aprendiz a partir dos 14 anos, sempre conciliado com a escola."
+            },
+            {
+                topic: "7. Organização de Gôndolas e Prateleiras",
+                question: "Na reposição de mercadorias perecíveis, como funciona o método PEPS?",
+                options: [
+                    "Primeiro que Entra, Primeiro que Sai (produtos com validade mais próxima ficam na frente).",
+                    "Produto Escondido Para Sobra.",
+                    "Preço Elevado Para Supermercados.",
+                    "Colocar os produtos novos na frente e os antigos no fundo."
+                ],
+                correct: 0,
+                explanation: "O método PEPS evita perdas por vencimento ao garantir que os lotes mais antigos sejam vendidos primeiro."
+            },
+            {
+                topic: "8. Atacado e Varejo",
+                question: "Qual é a principal diferença entre o Varejo e o Atacado?",
+                options: [
+                    "O varejo só vende alimentos e o atacado só vende roupas.",
+                    "O varejo vende em pequenas quantidades ao consumidor final; o atacado vende em grandes volumes.",
+                    "Não existe diferença entre eles.",
+                    "O atacado é sempre mais caro que o varejo."
+                ],
+                correct: 1,
+                explanation: "O varejo foca na venda unitária ao consumidor final, enquanto o atacado negocia grandes quantidades."
+            },
+            {
+                topic: "9. Liderança e Hierarquia",
+                question: "Qual atitude diferencia um verdadeiro Líder dentro de uma equipe comercial?",
+                options: [
+                    "Culpar a equipe quando as metas não são atingidas.",
+                    "Dar o exemplo, ouvir os colaboradores, orientar e motivar o time.",
+                    "Trabalhar isolado sem conversar com os aprendizes.",
+                    "Ignorar as regras da empresa."
+                ],
+                correct: 1,
+                explanation: "A liderança positiva inspira pelo exemplo, desenvolve pessoas e fortalece o trabalho em equipe."
+            }
+        ];
+
+        // ---------------------------------------------------------------------
+        // 3. ESTADO DA APLICAÇÃO E ARMAZENAMENTO LOCAL (localStorage)
+        // ---------------------------------------------------------------------
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        let selectedRating = null;
+        const ratingDescriptions = {
+            0: "0 - Muito insatisfeito 😡 (Conte-nos o que podemos melhorar!)",
+            1: "1 - Insatisfeito 😞 (Obrigado pelo seu feedback sincero.)",
+            2: "2 - Regular 😐 (Vamos trabalhar para evoluir ainda mais.)",
+            3: "3 - Bom 🙂 (Ficamos felizes com sua visita!)",
+            4: "4 - Muito bom! 😄 (Que ótimo que você gostou da mostra!)",
+            5: "5 - Excelente / Incrível! 🤩 (Muito obrigado pelo incentivo aos aprendizes!)"
+        };
+
+        // Chaves do localStorage
+        const STORAGE_REVIEWS_KEY = 'gm_mostra_reviews_v2';
+        const STORAGE_PHOTOS_KEY = 'gm_mostra_photos_v1';
+
+        // Fotos ilustrativas iniciais (geradas via Canvas/SVG limpo ou placeholders seguros)
+        function generateInitialSamplePhotos() {
+            return [
+                {
+                    id: 'sample-1',
+                    caption: 'Turma Jovem Aprendiz • Comércio',
+                    date: 'Mostra Guarda Mirim',
+                    dataUrl: createStylizedCardImage('#1e3a8a', '#2563eb', '🛡️ GUARDA MIRIM', 'Mostra de Trabalhos', 'Jovem Aprendiz no Comércio')
+                },
+                {
+                    id: 'sample-2',
+                    caption: 'Estande: Operação de Caixa & PDV',
+                    date: 'Mostra Guarda Mirim',
+                    dataUrl: createStylizedCardImage('#065f46', '#10b981', '💳 SISTEMA PDV', 'Prática Comercial', 'Atendimento e Agilidade')
+                },
+                {
+                    id: 'sample-3',
+                    caption: 'Direitos do Aprendiz & Cidadania',
+                    date: 'Mostra Guarda Mirim',
+                    dataUrl: createStylizedCardImage('#581c87', '#9333ea', '⚖️ ECA & FUTURO', 'Protagonismo Juvenil', 'Formação para o Trabalho')
+                }
+            ];
+        }
+
+        // Gera imagens nítidas em canvas para os cards iniciais do álbum (permite download real!)
+        function createStylizedCardImage(color1, color2, badge, title, subtitle) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 800;
+            canvas.height = 600;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 800, 600);
+            grad.addColorStop(0, color1);
+            grad.addColorStop(1, color2);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 800, 600);
+
+            // Detalhes geométricos suaves
+            ctx.fillStyle = 'rgba(255,255,255,0.08)';
+            ctx.beginPath();
+            ctx.arc(680, 120, 180, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Moldura interna
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(24, 24, 752, 552);
+
+            // Badge
+            ctx.fillStyle = 'rgba(255,255,255,0.2)';
+            ctx.fillRect(230, 150, 340, 48);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(badge, 400, 182);
+
+            // Título
+            ctx.font = 'bold 52px sans-serif';
+            ctx.fillText(title, 400, 300);
+
+            // Subtítulo
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.font = '600 28px sans-serif';
+            ctx.fillText(subtitle, 400, 360);
+
+            // Rodapé
+            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+            ctx.font = '20px sans-serif';
+            ctx.fillText('📸 Álbum Oficial • Tire sua foto e participe!', 400, 520);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. INICIALIZAÇÃO DA PÁGINA
+        // ---------------------------------------------------------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            renderThemesGrid();
+            loadQuizQuestion();
+            loadReviews();
+            initPhotosStorage();
+            renderPhotosGallery();
+            lucide.createIcons();
+
+            // Listener para alternar visualização da moldura ao vivo
+            const frameToggle = document.getElementById('frame-toggle');
+            if (frameToggle) {
+                frameToggle.addEventListener('change', (e) => {
+                    const overlay = document.getElementById('live-frame-overlay');
+                    if (e.target.checked) {
+                        overlay.classList.remove('hidden');
+                    } else {
+                        overlay.classList.add('hidden');
+                    }
+                });
+            }
+        });
+
+        // Função de Toast (substitui alert)
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+            const icon = type === 'error' ? '⚠️' : '✅';
+
+            toast.className = `${bgClass} text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2.5 pointer-events-auto transform transition-all duration-300 translate-y-0 opacity-100 border border-white/10`;
+            toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. RENDERIZAÇÃO DOS 9 CARDS DE TEMAS E MODAL EDUCATIVO
+        // ---------------------------------------------------------------------
+        function renderThemesGrid() {
+            const grid = document.getElementById('themes-grid');
+            grid.innerHTML = themesData.map(theme => `
+                <button type="button" onclick="openThemeModal(${theme.id})" 
+                    class="theme-card text-left group relative overflow-hidden bg-gradient-to-br ${theme.bgGradient} p-6 sm:p-7 text-white shadow-lg flex flex-col justify-between min-h-[210px] focus:outline-none focus:ring-4 focus:ring-blue-400">
+                    
+                    <!-- Círculo decorativo sutil -->
+                    <div class="absolute -right-8 -bottom-8 w-32 h-32 rounded-full bg-white/10 group-hover:scale-125 transition-transform duration-500"></div>
+
+                    <div class="flex items-start justify-between gap-3 relative z-10">
+                        <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-inner">
+                            <i data-lucide="${theme.icon}" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full">
+                            Tema 0${theme.id}
+                        </span>
+                    </div>
+
+                    <div class="mt-6 relative z-10">
+                        <h3 class="font-display font-extrabold text-xl sm:text-[21px] leading-snug mb-1.5">
+                            ${theme.title}
+                        </h3>
+                        <p class="text-white/85 text-xs sm:text-sm line-clamp-2 leading-relaxed">
+                            ${theme.subtitle}
+                        </p>
+                        <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 group-hover:bg-white group-hover:text-slate-900 px-3.5 py-1.5 rounded-full transition-colors">
+                            <span>Ler conteúdo completo</span>
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </div>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function openThemeModal(themeId) {
+            const theme = themesData.find(t => t.id === themeId);
+            if (!theme) return;
+
+            const header = document.getElementById('modal-theme-header');
+            header.className = `p-6 sm:p-8 text-white relative bg-gradient-to-br ${theme.bgGradient}`;
+
+            document.getElementById('modal-theme-icon').innerHTML = `<i data-lucide="${theme.icon}" class="w-6 h-6 text-white"></i>`;
+            document.getElementById('modal-theme-badge').textContent = `Módulo 0${theme.id}`;
+            document.getElementById('modal-theme-title').textContent = theme.title;
+            document.getElementById('modal-theme-subtitle').textContent = theme.subtitle;
+            document.getElementById('modal-theme-description').textContent = theme.description;
+            document.getElementById('modal-theme-importance').textContent = theme.importance;
+
+            const pointsList = document.getElementById('modal-theme-points');
+            pointsList.innerHTML = theme.points.map(point => {
+                const [boldPart, restPart] = point.split(':');
+                return `
+                    <li class="flex items-start gap-2.5 text-slate-700">
+                        <span class="w-2 h-2 rounded-full bg-blue-600 mt-2 shrink-0"></span>
+                        <span>${restPart ? `<strong class="text-slate-900">${boldPart}:</strong>${restPart}` : point}</span>
+                    </li>
+                `;
+            }).join('');
+
+            const modal = document.getElementById('theme-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeThemeModal() {
+            const modal = document.getElementById('theme-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function closeThemeModalOnBackdrop(e) {
+            if (e.target.id === 'theme-modal') {
+                closeThemeModal();
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. LÓGICA DO QUIZ INTERATIVO
+        // ---------------------------------------------------------------------
+        function loadQuizQuestion() {
+            quizAnswered = false;
+            const q = quizQuestions[currentQuizIndex];
+
+            document.getElementById('quiz-progress-text').textContent = `Pergunta ${currentQuizIndex + 1} de ${quizQuestions.length}`;
+            document.getElementById('quiz-topic-tag').textContent = q.topic;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuizIndex + 1) / quizQuestions.length) * 100}%`;
+            document.getElementById('quiz-question').textContent = q.question;
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const letters = ['A', 'B', 'C', 'D'];
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = q.options.map((opt, idx) => `
+                <button type="button" onclick="selectQuizOption(${idx})" id="quiz-opt-${idx}"
+                    class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/40 transition-all flex items-center gap-3.5 group">
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0 transition-colors">
+                        ${letters[idx]}
+                    </span>
+                    <span class="font-medium text-slate-800 text-sm sm:text-base">${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectQuizOption(selectedIndex) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const q = quizQuestions[currentQuizIndex];
+            const isCorrect = selectedIndex === q.correct;
+
+            if (isCorrect) {
+                quizScore++;
+                document.getElementById('quiz-score-badge').textContent = `${quizScore} / ${quizQuestions.length}`;
+            }
+
+            // Estilizar botões
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`quiz-opt-${idx}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:border-indigo-500', 'hover:bg-indigo-50/40');
+
+                if (idx === q.correct) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                    btn.querySelector('span:first-child').classList.replace('bg-slate-100', 'bg-emerald-600');
+                    btn.querySelector('span:first-child').classList.add('text-white');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-rose-500', 'bg-rose-50');
+                    btn.querySelector('span:first-child').classList.replace('bg-slate-100', 'bg-rose-600');
+                    btn.querySelector('span:first-child').classList.add('text-white');
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            });
+
+            // Exibir feedback explicativo
+            const feedback = document.getElementById('quiz-feedback');
+            const feedbackTitle = document.getElementById('quiz-feedback-title');
+            const feedbackText = document.getElementById('quiz-feedback-text');
+            const feedbackIcon = document.getElementById('quiz-feedback-icon');
+
+            feedback.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-rose-50', 'border-rose-200');
+            if (isCorrect) {
+                feedback.classList.add('bg-emerald-50', 'border-emerald-200');
+                feedbackIcon.innerHTML = `<span class="text-xl">🎉</span>`;
+                feedbackTitle.textContent = "Resposta Correta!";
+                feedbackTitle.className = "font-bold mb-1 text-emerald-800";
+            } else {
+                feedback.classList.add('bg-rose-50', 'border-rose-200');
+                feedbackIcon.innerHTML = `<span class="text-xl">💡</span>`;
+                feedbackTitle.textContent = "Quase lá! Veja a explicação:";
+                feedbackTitle.className = "font-bold mb-1 text-rose-800";
+            }
+            feedbackText.textContent = q.explanation;
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.querySelector('span').textContent = currentQuizIndex === quizQuestions.length - 1 ? 'Ver Resultado Final' : 'Próxima Pergunta';
+            lucide.createIcons();
+        }
+
+        function nextQuizQuestion() {
+            currentQuizIndex++;
+            if (currentQuizIndex < quizQuestions.length) {
+                loadQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-active-container').classList.add('hidden');
+            const resultContainer = document.getElementById('quiz-result-container');
+            resultContainer.classList.remove('hidden');
+
+            const percent = Math.round((quizScore / quizQuestions.length) * 100);
+            document.getElementById('quiz-final-hits').textContent = `${quizScore} / ${quizQuestions.length}`;
+            document.getElementById('quiz-final-percent').textContent = `${percent}%`;
+
+            let emoji = '🌟';
+            let title = 'Bom trabalho!';
+            let summary = 'Você já conhece bastante sobre o universo do Jovem Aprendiz no Comércio.';
+
+            if (percent >= 80) {
+                emoji = '🏆';
+                title = 'Desempenho Excelente!';
+                summary = 'Você domina os temas da Mostra da Guarda Mirim! Já está pronto para brilhar no comércio.';
+            } else if (percent < 50) {
+                emoji = '📚';
+                title = 'Continue Explorando!';
+                summary = 'Que tal clicar nos 9 cartões coloridos lá em cima para revisar os conteúdos e tentar novamente?';
+            }
+
+            document.getElementById('quiz-result-emoji').textContent = emoji;
+            document.getElementById('quiz-result-title').textContent = title;
+            document.getElementById('quiz-result-summary').textContent = summary;
+            lucide.createIcons();
+        }
+
+        function restartQuiz() {
+            currentQuizIndex = 0;
+            quizScore = 0;
+            document.getElementById('quiz-score-badge').textContent = `0 / ${quizQuestions.length}`;
+            document.getElementById('quiz-result-container').classList.add('hidden');
+            document.getElementById('quiz-active-container').classList.remove('hidden');
+            loadQuizQuestion();
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. AVALIAÇÃO DA MOSTRA (0 A 5 COM EMOJIS E COMENTÁRIO)
+        // ---------------------------------------------------------------------
+        function selectRating(rating) {
+            selectedRating = rating;
+            const buttons = document.querySelectorAll('#emoji-selector .emoji-btn');
+            buttons.forEach(btn => {
+                const btnRating = parseInt(btn.getAttribute('data-rating'), 10);
+                if (btnRating === rating) {
+                    btn.classList.add('selected', 'border-blue-600');
+                } else {
+                    btn.classList.remove('selected', 'border-blue-600');
+                }
+            });
+            document.getElementById('rating-description').textContent = ratingDescriptions[rating];
+        }
+
+        function getStoredReviews() {
+            try {
+                const raw = localStorage.getItem(STORAGE_REVIEWS_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_REVIEWS_KEY, JSON.stringify([]));
+                    return [];
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function submitReview(e) {
+            e.preventDefault();
+            if (selectedRating === null) {
+                showToast('Por favor, selecione uma nota de 0 a 5 clicando em um emoji!', 'error');
+                return;
+            }
+
+            const nameInput = document.getElementById('visitor-name');
+            const commentInput = document.getElementById('visitor-comment');
+            const emojiMap = ['😡', '😞', '😐', '🙂', '😄', '🤩'];
+
+            const newReview = {
+                id: 'rev-' + Date.now(),
+                name: nameInput.value.trim() || 'Visitante da Mostra',
+                rating: selectedRating,
+                emoji: emojiMap[selectedRating],
+                comment: commentInput.value.trim(),
+                date: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            const reviews = getStoredReviews();
+            reviews.unshift(newReview);
+            localStorage.setItem(STORAGE_REVIEWS_KEY, JSON.stringify(reviews));
+
+            // Resetar formulário
+            nameInput.value = '';
+            commentInput.value = '';
+            selectedRating = null;
+            document.querySelectorAll('#emoji-selector .emoji-btn').forEach(btn => btn.classList.remove('selected', 'border-blue-600'));
+            document.getElementById('rating-description').textContent = 'Toque em um emoji acima para dar sua nota.';
+
+            loadReviews();
+            showToast('Avaliação enviada com sucesso! Muito obrigado pela visita.');
+        }
+
+        function loadReviews() {
+            const reviews = getStoredReviews();
+            const list = document.getElementById('reviews-list');
+            const countEl = document.getElementById('total-reviews-count');
+            const avgEl = document.getElementById('average-rating-value');
+            const avgEmojiEl = document.getElementById('average-rating-emoji');
+
+            countEl.textContent = reviews.length;
+
+            if (reviews.length === 0) {
+                avgEl.textContent = '—';
+                if (avgEmojiEl) avgEmojiEl.textContent = '⭐';
+                list.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-10 px-4 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70">
+                        <span class="text-4xl mb-3">💬</span>
+                        <p class="font-display font-bold text-slate-800 text-base">Ainda não há nenhuma avaliação registrada</p>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-xs leading-relaxed">
+                            Seja o primeiro visitante a escolher um emoji ao lado e deixar uma mensagem de incentivo para a turma!
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sum = reviews.reduce((acc, r) => acc + Number(r.rating), 0);
+            const avgNum = sum / reviews.length;
+            avgEl.textContent = avgNum.toFixed(1);
+            if (avgEmojiEl) {
+                const emojiScale = ['😡', '😞', '😐', '🙂', '😄', '🤩'];
+                avgEmojiEl.textContent = emojiScale[Math.round(avgNum)] || '🤩';
+            }
+
+            list.innerHTML = reviews.map(rev => `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">${rev.emoji}</span>
+                            <div>
+                                <p class="font-bold text-sm text-slate-900 leading-none">${escapeHTML(rev.name)}</p>
+                                <span class="text-[11px] font-semibold text-blue-600">Nota ${rev.rating}/5 • ${rev.date}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed mt-2">${escapeHTML(rev.comment)}</p>
+                </div>
+            `).join('');
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ---------------------------------------------------------------------
+        // 8. ÁLBUM DE FOTOS, CÂMERA AO VIVO E DOWNLOAD
+        // ---------------------------------------------------------------------
+        let mediaStream = null;
+        let currentFacingMode = 'user'; // 'user' (frontal) ou 'environment' (traseira)
+        let pendingPhotoDataUrl = null;
+        let currentLightboxPhoto = null;
+
+        function initPhotosStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_PHOTOS_KEY);
+                if (!raw) {
+                    const samples = generateInitialSamplePhotos();
+                    localStorage.setItem(STORAGE_PHOTOS_KEY, JSON.stringify(samples));
+                }
+            } catch (e) {
+                console.warn('Armazenamento local limitado.');
+            }
+            updatePhotoCounters();
+        }
+
+        function getStoredPhotos() {
+            try {
+                const raw = localStorage.getItem(STORAGE_PHOTOS_KEY);
+                return raw ? JSON.parse(raw) : generateInitialSamplePhotos();
+            } catch (e) {
+                return generateInitialSamplePhotos();
+            }
+        }
+
+        function updatePhotoCounters() {
+            const count = getStoredPhotos().length;
+            document.getElementById('nav-photo-count').textContent = count;
+            document.getElementById('banner-photo-count').textContent = count;
+            document.getElementById('fab-photo-count').textContent = count;
+            document.getElementById('modal-photo-count').textContent = count;
+        }
+
+        function openAlbumModal(initialTab = 'gallery') {
+            const modal = document.getElementById('album-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            switchAlbumTab(initialTab);
+            lucide.createIcons();
+        }
+
+        function closeAlbumModal() {
+            stopCameraStream();
+            const modal = document.getElementById('album-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function closeAlbumModalOnBackdrop(e) {
+            if (e.target.id === 'album-modal') {
+                closeAlbumModal();
+            }
+        }
+
+        function switchAlbumTab(tab) {
+            const galleryTab = document.getElementById('album-tab-gallery');
+            const cameraTab = document.getElementById('album-tab-camera');
+            const btnGallery = document.getElementById('tab-btn-gallery');
+            const btnCamera = document.getElementById('tab-btn-camera');
+
+            if (tab === 'gallery') {
+                stopCameraStream();
+                galleryTab.classList.remove('hidden');
+                cameraTab.classList.add('hidden');
+
+                btnGallery.className = 'px-4 py-2.5 rounded-t-xl font-bold text-sm flex items-center gap-2 border-b-2 border-blue-600 text-blue-700 bg-white';
+                btnCamera.className = 'px-4 py-2.5 rounded-t-xl font-bold text-sm flex items-center gap-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+                renderPhotosGallery();
+            } else {
+                galleryTab.classList.add('hidden');
+                cameraTab.classList.remove('hidden');
+
+                btnCamera.className = 'px-4 py-2.5 rounded-t-xl font-bold text-sm flex items-center gap-2 border-b-2 border-blue-600 text-blue-700 bg-white';
+                btnGallery.className = 'px-4 py-2.5 rounded-t-xl font-bold text-sm flex items-center gap-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+                retakePhoto();
+                startCameraStream();
+            }
+            lucide.createIcons();
+        }
+
+        async function startCameraStream() {
+            stopCameraStream();
+            const video = document.getElementById('camera-video');
+            const fallbackMsg = document.getElementById('camera-fallback-msg');
+            fallbackMsg.classList.add('hidden');
+
+            // Ajusta espelhamento apenas para câmera frontal
+            if (currentFacingMode === 'user') {
+                video.classList.add('mirror-video');
+            } else {
+                video.classList.remove('mirror-video');
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                fallbackMsg.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: currentFacingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
+                    audio: false
+                });
+                video.srcObject = mediaStream;
+            } catch (err) {
+                fallbackMsg.classList.remove('hidden');
+            }
+        }
+
+        function stopCameraStream() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+        }
+
+        function toggleCameraFacing() {
+            currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+            startCameraStream();
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('camera-video');
+            if (!video.srcObject) {
+                showToast('Use o botão "Enviar da Galeria" para escolher uma foto.', 'error');
+                return;
+            }
+
+            const canvas = document.getElementById('photo-canvas');
+            const width = video.videoWidth || 800;
+            const height = video.videoHeight || 600;
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext('2d');
+
+            // Desenhar vídeo (espelhado se for câmera frontal)
+            ctx.save();
+            if (currentFacingMode === 'user') {
+                ctx.translate(width, 0);
+                ctx.scale(-1, 1);
+            }
+            ctx.drawImage(video, 0, 0, width, height);
+            ctx.restore();
+
+            // Aplicar moldura temática se marcada
+            if (document.getElementById('frame-toggle').checked) {
+                applyThematicFrameToCanvas(ctx, width, height);
+            }
+
+            pendingPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            showCapturedPreview(pendingPhotoDataUrl);
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.getElementById('photo-canvas');
+                    // Redimensiona mantendo proporção para economizar localStorage
+                    const maxDim = 900;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    if (document.getElementById('frame-toggle').checked) {
+                        applyThematicFrameToCanvas(ctx, w, h);
+                    }
+
+                    pendingPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                    showCapturedPreview(pendingPhotoDataUrl);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function applyThematicFrameToCanvas(ctx, w, h) {
+            const border = Math.max(10, Math.round(w * 0.018));
+            ctx.strokeStyle = '#1d4ed8';
+            ctx.lineWidth = border * 2;
+            ctx.strokeRect(0, 0, w, h);
+
+            // Faixa superior
+            const badgeHeight = Math.round(h * 0.075);
+            ctx.fillStyle = 'rgba(29, 78, 216, 0.92)';
+            ctx.fillRect(border, border, w * 0.44, badgeHeight);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `bold ${Math.max(13, Math.round(h * 0.028))}px sans-serif`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🛡️ GUARDA MIRIM', border + 14, border + badgeHeight / 2);
+
+            // Faixa inferior
+            const footerH = Math.round(h * 0.085);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.fillRect(border, h - footerH - border, w - border * 2, footerH);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `bold ${Math.max(14, Math.round(h * 0.033))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('MOSTRA DE TRABALHOS • JOVEM APRENDIZ NO COMÉRCIO', w / 2, h - border - footerH / 2);
+        }
+
+        function showCapturedPreview(dataUrl) {
+            const video = document.getElementById('camera-video');
+            const preview = document.getElementById('captured-preview');
+            const overlay = document.getElementById('live-frame-overlay');
+            const fallback = document.getElementById('camera-fallback-msg');
+
+            video.classList.add('hidden');
+            overlay.classList.add('hidden');
+            fallback.classList.add('hidden');
+
+            preview.src = dataUrl;
+            preview.classList.remove('hidden');
+
+            document.getElementById('camera-controls-live').classList.add('hidden');
+            document.getElementById('camera-controls-review').classList.remove('hidden');
+        }
+
+        function retakePhoto() {
+            pendingPhotoDataUrl = null;
+            const video = document.getElementById('camera-video');
+            const preview = document.getElementById('captured-preview');
+            const overlay = document.getElementById('live-frame-overlay');
+
+            preview.classList.add('hidden');
+            video.classList.remove('hidden');
+            if (document.getElementById('frame-toggle').checked) {
+                overlay.classList.remove('hidden');
+            }
+
+            document.getElementById('camera-controls-review').classList.add('hidden');
+            document.getElementById('camera-controls-live').classList.remove('hidden');
+        }
+
+        function saveCapturedPhoto() {
+            if (!pendingPhotoDataUrl) return;
+
+            const captionInput = document.getElementById('photo-caption-input');
+            const newPhoto = {
+                id: 'photo-' + Date.now(),
+                caption: captionInput.value.trim() || 'Visitante na Mostra Guarda Mirim',
+                date: new Date().toLocaleDateString('pt-BR') + ' às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+                dataUrl: pendingPhotoDataUrl
+            };
+
+            const photos = getStoredPhotos();
+            photos.unshift(newPhoto);
+
+            try {
+                // Mantém até 24 fotos recentes para não estourar cota do localStorage
+                const trimmed = photos.slice(0, 24);
+                localStorage.setItem(STORAGE_PHOTOS_KEY, JSON.stringify(trimmed));
+            } catch (e) {
+                showToast('Espaço do navegador cheio. Algumas fotos antigas foram substituídas.', 'error');
+            }
+
+            captionInput.value = '';
+            updatePhotoCounters();
+            showToast('Foto publicada no Álbum da Mostra!');
+            switchAlbumTab('gallery');
+        }
+
+        function renderPhotosGallery() {
+            const photos = getStoredPhotos();
+            const grid = document.getElementById('photos-grid');
+
+            grid.innerHTML = photos.map((photo, index) => `
+                <div onclick="openLightbox(${index})" class="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 cursor-pointer shadow-sm hover:shadow-lg transition-all">
+                    <img src="${photo.dataUrl}" alt="${escapeHTML(photo.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-90 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3 text-white">
+                        <p class="font-bold text-xs sm:text-sm line-clamp-1">${escapeHTML(photo.caption)}</p>
+                        <div class="flex items-center justify-between mt-1">
+                            <span class="text-[10px] text-slate-300">${photo.date}</span>
+                            <span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full">Ampliar / Salvar</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openLightbox(index) {
+            const photos = getStoredPhotos();
+            const photo = photos[index];
+            if (!photo) return;
+
+            currentLightboxPhoto = photo;
+            document.getElementById('lightbox-img').src = photo.dataUrl;
+            document.getElementById('lightbox-caption').textContent = photo.caption;
+            document.getElementById('lightbox-date').textContent = photo.date;
+
+            const lb = document.getElementById('photo-lightbox');
+            lb.classList.remove('hidden');
+            lb.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const lb = document.getElementById('photo-lightbox');
+            lb.classList.add('hidden');
+            lb.classList.remove('flex');
+            currentLightboxPhoto = null;
+        }
+
+        function closeLightboxOnBackdrop(e) {
+            if (e.target.id === 'photo-lightbox') {
+                closeLightbox();
+            }
+        }
+
+        function downloadCurrentPhoto() {
+            if (!currentLightboxPhoto) return;
+            const link = document.createElement('a');
+            link.href = currentLightboxPhoto.dataUrl;
+            const safeName = currentLightboxPhoto.caption.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 25);
+            link.download = `guarda_mirim_${safeName || 'foto'}.jpg`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Download da foto iniciado!');
+        }
+    </script>
+</body>
+</html>
